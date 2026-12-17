@@ -1,0 +1,186 @@
+# erasure coding minio persistent volumes
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minio-node1-data1
+
+  labels:
+    drive: data1
+
+spec:
+  capacity:
+    storage: 100Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: minio-local
+
+  local:
+    path: /mnt/disk1/minio
+
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - "<MINIO_NODE_1_HOSTNAME>"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minio-node1-data2
+
+  labels:
+    drive: data2
+
+spec:
+  capacity:
+    storage: 100Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: minio-local
+
+  local:
+    path: /mnt/disk2/minio
+
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - "<MINIO_NODE_1_HOSTNAME>"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minio-node2-data1
+
+  labels:
+    drive: data1
+
+spec:
+  capacity:
+    storage: 100Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: minio-local
+
+  local:
+    path: /mnt/disk1/minio
+
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - "<MINIO_NODE_2_HOSTNAME>"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minio-node2-data2
+
+  labels:
+    drive: data2
+
+spec:
+  capacity:
+    storage: 100Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: minio-local
+
+  local:
+    path: /mnt/disk2/minio
+
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - "<MINIO_NODE_2_HOSTNAME>"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minio-node3-data1
+
+  labels:
+    drive: data1
+
+spec:
+  capacity:
+    storage: 100Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: minio-local
+
+  local:
+    path: /mnt/disk1/minio
+
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - "<MINIO_NODE_3_HOSTNAME>"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minio-node3-data2
+
+  labels:
+    drive: data2
+
+spec:
+  capacity:
+    storage: 100Gi
+
+  accessModes:
+    - ReadWriteOnce
+
+  volumeMode: Filesystem
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: minio-local
+
+  local:
+    path: /mnt/disk2/minio
+
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - "<MINIO_NODE_3_HOSTNAME>"

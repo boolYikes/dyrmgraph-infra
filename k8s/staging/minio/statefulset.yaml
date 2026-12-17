@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: minio
+  namespace: minio
+
+spec:
+  serviceName: minio-headless
+  replicas: 3
+  podManagementPolicy: Parallel
+
+  selector:
+    matchLabels:
+      app: minio
+
+  template:
+    metadata:
+      labels:
+        app: minio
+
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/minio: "true"
+
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: minio
+          effect: NoSchedule
+
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: minio
+              topologyKey: kubernetes.io/hostname
+
+      containers:
+        - name: minio
+          image: quay.io/minio/minio:<PINNED_RELEASE>
+          imagePullPolicy: IfNotPresent
+
+          args:
+            - server
+            - "http://minio-{0...2}.minio-headless.minio.svc.cluster.local:9000/data{1...2}"
+            - --console-address
+            - ":9001"
+
+          envFrom:
+            - secretRef:
+                name: minio-secret
+
+          env:
+            - name: MINIO_STORAGE_CLASS_STANDARD
+              value: "EC:3"
+
+          ports:
+            - name: api
+              containerPort: 9000
+
+            - name: console
+              containerPort: 9001
+
+          volumeMounts:
+            - name: data1
+              mountPath: /data1
+
+            - name: data2
+              mountPath: /data2
+
+          readinessProbe:
+            httpGet:
+              path: /minio/health/ready
+              port: api
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 10
+
+          livenessProbe:
+            httpGet:
+              path: /minio/health/live
+              port: api
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 5
+
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 4Gi
+
+  volumeClaimTemplates:
+    - metadata:
+        name: data1
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: minio-local
+        selector:
+          matchLabels:
+            drive: data1
+        resources:
+          requests:
+            storage: 10Gi
+
+    - metadata:
+        name: data2
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: minio-local
+        selector:
+          matchLabels:
+            drive: data2
+        resources:
+          requests:
+            storage: 10Gi

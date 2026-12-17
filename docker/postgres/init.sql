@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS transform_runs (
     object_path TEXT,
     status TEXT,
     file_datetime TIMESTAMP,
-    log TEXT,
+    log JSONB,
+    duration BIGINT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     started_at TIMESTAMPTZ,
     completed_at TIMESTAMPTZ

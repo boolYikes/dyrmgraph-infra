@@ -29,6 +29,7 @@ x-airflow-common: &airflow-common
     MINIO_ACCESS_KEY: ${MINIO_ROOT_USER}
     MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
     MINIO_HOST: ${MINIO_HOST}
+    MINIO_HOST_K3D: ${MINIO_HOST_K3D}
     MINIO_PORT: ${MINIO_PORT}
     PICKLE_PATH: ${PICKLE_PATH}
     AIRFLOW_UI_URL: ${AIRFLOW_UI_URL}
@@ -40,10 +41,16 @@ x-airflow-common: &airflow-common
     MANIFEST_PG_USER: ${META_PG_USER}
     MANIFEST_PG_DB: ${META_PG_DB}
     MANIFEST_PG_HOST: ${META_PG_HOST}
+    MANIFEST_PG_HOST_DN: ${META_PG_HOST_DN}
     MANIFEST_PG_PORT: ${META_PG_PORT}
     MANIFEST_PG_PASSWORD: ${META_PG_PASSWORD}
     DISCORD_HOOK: ${DISCORD_HOOK}
     BUCKET: ${BUCKET}
+    # Metrics
+    # AIRFLOW__METRICS__STATSD_ON: "True"
+    # AIRFLOW__METRICS__STATSD_HOST: "statsd-exporter"
+    # AIRFLOW__METRICS__STATSD_PORT: "9125"
+    # AIRFLOW__METRICS__STATSD_PREFIX: airflow
   volumes:
     - ${AIRFLOW_PROJ_DIR:?${ERROR_MESSAGE}}/dags:/opt/airflow/dags
     - ${AIRFLOW_PROJ_DIR:?${ERROR_MESSAGE}}/logs:/opt/airflow/logs
@@ -61,6 +68,13 @@ x-airflow-common: &airflow-common
       condition: service_healthy
 
 services:
+  # statsd-exporter:
+  #   profiles:
+  #     - metrics
+  #   image: prom/statsd-exporter
+  #   ports:
+  #     - "9102:9102"
+  #     - "9125:9125/udp"
   run-meta-db:
     image: postgres:16
     profiles:

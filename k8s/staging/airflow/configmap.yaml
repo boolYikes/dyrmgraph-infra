@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: airflow-app-config
+  namespace: airflow
+
+data:
+  PYTHONPATH: "/opt/airflow/dags/repo/services/airflow/common"
+
+  MINIO_HOST: minio.minio.svc.cluster.local
+  MINIO_PORT: "9000"
+
+  XCOM_OUT: "/airflow/xcom"
+  AIRFLOW_UI_URL: "http://airflow-api-server.airflow.svc.cluster.local:8080"
+
+  CSV_INGESTION_BUCKET: gdelt-raw-csv
+  CSV_DOWNLOAD_PATH: "/tmp"
+  CSV_PERM_PATH: "/tmp"
+
+  MANIFEST_PG_USER: "dg_run_meta_user"
+  MANIFEST_PG_DB: "dg_run_meta_db"
+  MANIFEST_PG_HOST: run-meta-db.airflow.svc.cluster.local
+  MANIFEST_PG_PORT: "5432"
+
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+
+  BUCKET: dyrmgraph

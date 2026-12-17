@@ -1,0 +1,187 @@
+airflowVersion: "3.1.8"
+
+# modify this on a cloud setup
+defaultAirflowRepository: "xuanminator/airflow-slim-dev"
+defaultAirflowTag: "1.0"
+
+executor: KubernetesExecutor
+
+images:
+  airflow:
+    pullPolicy: IfNotPresent
+  pod_template:
+    pullPolicy: IfNotPresent
+
+uid: 50000
+gid: 0
+
+nodeSelector:
+  node-role.kubernetes.io/airflow-components: "true"
+
+tolerations:
+  - key: dedicated
+    operator: Equal
+    value: airflow
+    effect: NoSchedule
+
+rbac:
+  create: true
+
+# Externally managed dependencies
+postgresql:
+  enabled: false
+
+redis:
+  enabled: false
+
+pgbouncer:
+  enabled: false
+
+statsd:
+  enabled: false
+
+flower:
+  enabled: false
+
+# Secrets
+data:
+  metadataSecretName: airflow-metadata
+
+fernetKeySecretName: airflow-fernet
+jwtSecretName: airflow-jwt
+apiSecretKeySecretName: airflow-api-secret
+
+# Airflow components
+apiServer:
+  replicas: 1
+
+  service:
+    type: ClusterIP
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+
+scheduler:
+  replicas: 1
+
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+
+dagProcessor:
+  enabled: true
+  replicas: 1
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+
+triggerer:
+  enabled: true
+  replicas: 1
+
+  persistence:
+    enabled: false
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+# KubernetesExecutor task pods
+workers:
+  kubernetes:
+    nodeSelector:
+      node-role.kubernetes.io/airflow-tasks: "true"
+
+    tolerations:
+      - key: dedicated
+        operator: Equal
+        value: airflow
+        effect: NoSchedule
+
+    serviceAccount:
+      create: true
+      name: airflow-task
+      automountServiceAccountToken: true
+
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        memory: 2Gi
+
+    safeToEvict: false
+
+# Airflow configuration
+config:
+  core:
+    auth_manager: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    dags_are_paused_at_creation: "True"
+    load_examples: "False"
+    parallelism: "16"
+
+  api_auth:
+    jwt_issuer: airflow
+
+  scheduler:
+    enable_health_check: "True"
+
+  kubernetes_executor:
+    in_cluster: "True"
+    delete_worker_pods: "True"
+
+  logging:
+    remote_logging: "True"
+    remote_base_log_folder: s3://system/airflow-logs
+    remote_log_conn_id: s3_conn_id
+
+dags:
+  persistence:
+    enabled: false
+  gitSync:
+    enabled: true
+    repo: "https://github.com/boolYikes/dyrmgraph.git"
+    ref: main
+    subPath: services/airflow
+    period: 7200s
+    depth: 1
+
+logs:
+  persistence:
+    enabled: false
+
+extraEnvFrom: |
+  - configMapRef:
+      name: airflow-app-config
+  - secretRef:
+      name: airflow-app-secret
+
+# Initialization
+migrateDatabaseJob:
+  enabled: true
+
+createUserJob:
+  enabled: true
+
+  defaultUser:
+    enabled: true
+    username: airflow
+    password: "<AIRFLOW_ADMIN_PASSWORD>"
+    role: Admin
+    email: "<AIRFLOW_ADMIN_EMAIL>"
+    firstName: Airflow
+    lastName: Admin
