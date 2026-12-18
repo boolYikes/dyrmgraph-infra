@@ -38,7 +38,7 @@ spec:
 
       containers:
         - name: minio
-          image: quay.io/minio/minio:<PINNED_RELEASE>
+          image: quay.io/minio/minio:<MINIO_PINNED_RELEASE>
           imagePullPolicy: IfNotPresent
 
           args:

@@ -27,7 +27,7 @@ spec:
 
       containers:
         - name: mc
-          image: minio/mc:<PINNED_RELEASE>
+          image: minio/mc:<MC_PINNED_RELEASE>
 
           env:
             - name: AWS_ACCESS_KEY_ID

@@ -56,7 +56,7 @@ x-airflow-common: &airflow-common
     - ${AIRFLOW_PROJ_DIR:?${ERROR_MESSAGE}}/logs:/opt/airflow/logs
     - ${AIRFLOW_PROJ_DIR:?${ERROR_MESSAGE}}/config:/opt/airflow/config
     - ${AIRFLOW_PROJ_DIR:?${ERROR_MESSAGE}}/plugins:/opt/airflow/plugins
-    - /lab/dee/repos_side/dyrmgraph-infra/k8s/staging/.kubeconfig:/opt/airflow/plugins/kubeconfig:ro
+    - /lab/dee/repos_side/dyrmgraph-infra/k8s/base/.kubeconfig:/opt/airflow/plugins/kubeconfig:ro
     - /var/run/docker.sock:/var/run/docker.sock
   user: "${AIRFLOW_UID:-50000}:0"
   group_add:

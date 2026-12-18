@@ -1,7 +1,11 @@
-#!/bin/bash
+#!/usr/bin/env bash
+
+set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+
+"$SCRIPT_DIR/../render-base-vars.sh" --local "$SCRIPT_DIR"
 
 kubectl apply -f namespaces.yaml
 
